@@ -13,31 +13,28 @@ type SourceScanner struct {
 
 func NewSourceScanner() *SourceScanner {
 	return &SourceScanner{
-		Buffer: make([]byte, 600),
+		Buffer: make([]byte, 1024),
 	}
 }
 
-// TODO:
-// Read the source code byte by byte
-// check byte type and next byte type
-
-// for this use two pointers, start and current
-// the current will be used to group from the start
-
-func (s *SourceScanner) ScanSource(sourcePath string) {
+func (s *SourceScanner) Tokenize(sourcePath string) {
 	src, err := os.Open(sourcePath)
 	if err != nil {
 		log.Printf("error reading from source file %s -- failed with %v", sourcePath, err)
 	}
+	defer src.Close()
 	for {
 		n, err := src.Read(s.Buffer)
 		if n > 0 {
-			for i := 0; i < n; i++ {
-				d := isDigit(rune(s.Buffer[i]))
-				if d {
-					fmt.Printf("Digit found! %s\n", string(s.Buffer[i]))
+			i := 0
+			for i < n {
+				start := i
+				t := getTokenType(s.Buffer[i])
+				for i < n && getTokenType(s.Buffer[i]) == t {
+					i++
 				}
-				// fmt.Printf("read %v from byte number %v\n", s.Buffer[i], i)
+				token := s.Buffer[start:i] // <- everything consumed from start up to i is a single token
+				fmt.Printf("Token grouping: %s\n", string(token))
 			}
 		}
 		if err == io.EOF {
@@ -49,6 +46,19 @@ func (s *SourceScanner) ScanSource(sourcePath string) {
 	}
 }
 
-func isDigit(r rune) bool {
-	return r >= '0' && r <= '9'
+func getTokenType(b byte) TokenType {
+	t1 := isDigit(b)
+	if t1 == DIGIT {
+		return t1
+	}
+	return TEXT
+}
+
+func isDigit(b byte) TokenType {
+	switch {
+	case b >= '0' && b <= '9':
+		return DIGIT
+	default:
+		return TEXT
+	}
 }

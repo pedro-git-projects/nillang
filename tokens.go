@@ -13,3 +13,8 @@ type Token struct {
 func (t Token) String() string {
 	return fmt.Sprintf("'%v', %v", t.TokenType, t.Lexeme)
 }
+
+const (
+	DIGIT TokenType = iota
+	TEXT
+)

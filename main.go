@@ -2,5 +2,5 @@ package main
 
 func main() {
 	s := NewSourceScanner()
-	s.ScanSource("resources/first.nil")
+	s.Tokenize("resources/first.nil")
 }
